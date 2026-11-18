@@ -1,0 +1,24 @@
+# Virtual Environment
+.venv/
+env/
+ENV/
+
+# Environment Variables & Secrets
+.env
+*.env.local
+
+# Python Cache & Bytecode
+__pycache__/
+*.py[cod]
+*$py.class
+*.so
+
+# Vector Database Local Storage
+chroma_db/
+*.chroma
+
+# IDE & OS
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
