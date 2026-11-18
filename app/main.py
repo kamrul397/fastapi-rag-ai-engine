@@ -1,8 +1,9 @@
 from fastapi import FastAPI, HTTPException
-from pydantic import BaseModel, Field
+from fastapi.responses import StreamingResponse
 from google.genai import types
 
 from app.core.ai_client import client, DEFAULT_MODEL
+from app.schemas.chat import PromptRequest, PromptResponse
 
 # FastAPI অ্যাপ ইনিশিয়ালাইজেশন
 app = FastAPI(
@@ -10,18 +11,6 @@ app = FastAPI(
     description="Ground-Up RAG & AI Engineering System",
     version="0.1.0"
 )
-
-# ১. ইনপুট রিকোয়েস্ট স্কিমা (Pydantic Model)
-# এটি ইনকামিং JSON বডির টাইপ ভ্যালিডেট করে
-class PromptRequest(BaseModel):
-    prompt: str = Field(..., description="The question or prompt to send to the LLM", min_length=2)
-    temperature: float = Field(0.2, ge=0.0, le=2.0, description="Randomness: 0.0 is deterministic, 1.0 is creative")
-
-# ২. আউটপুট রেসপন্স স্কিমা
-class PromptResponse(BaseModel):
-    model: str
-    temperature: float
-    response_text: str
 
 
 @app.get("/")
@@ -67,3 +56,38 @@ def generate_text(request: PromptRequest):
     except Exception as e:
         # কোনো কারণে API কী ভুল বা লিমিট শেষ হলে স্পষ্ট এরর জানানো
         raise HTTPException(status_code=500, detail=str(e))
+
+
+# ৪. টোকেন বাই টোকেন রিয়েলটাইম স্ট্রিমিং এন্ডপয়েন্ট (SSE)
+@app.post("/api/generate-stream")
+def generate_text_stream(request: PromptRequest):
+    """
+    Streams LLM output token-by-token in real time using Server-Sent Events (SSE).
+    Uses client.models.generate_content_stream and Python's yield generator.
+    """
+    def token_stream_generator():
+        try:
+            config = types.GenerateContentConfig(
+                system_instruction="You are DocuSense, a helpful AI Engineering Mentor.",
+                temperature=request.temperature,
+                max_output_tokens=1000
+            )
+
+            # লক্ষ্য করুন: generate_content এর জায়গায় generate_content_stream
+            response_stream = client.models.generate_content_stream(
+                model=DEFAULT_MODEL,
+                contents=request.prompt,
+                config=config
+            )
+
+            # প্রতিটি টোকেন পাওয়া মাত্রই SSE ফরম্যাটে ব্রাউজারে yield করছি
+            for chunk in response_stream:
+                if chunk.text:
+                    # SSE এর স্ট্যান্ডার্ড ফরম্যাট হলো "data: <content>\n\n"
+                    yield f"data: {chunk.text}\n\n"
+
+        except Exception as e:
+            yield f"data: [ERROR: {str(e)}]\n\n"
+
+    # HTTP হেডার সেট করছি text/event-stream যাতে ব্রাউজার বুঝতে পারে এটি লাইভ স্ট্রিম
+    return StreamingResponse(token_stream_generator(), media_type="text/event-stream")
