@@ -10,3 +10,33 @@ class PromptResponse(BaseModel):
     model: str
     temperature: float
     response_text: str
+
+from typing import List, Dict, Any
+
+# ৩. ডকুমেন্ট ইনজেস্ট (আপলোড ও সেভ) রিকোয়েস্ট ও রেসপন্স
+class IngestDocumentRequest(BaseModel):
+    title: str = Field(..., description="Name or title of the document", min_length=2)
+    content: str = Field(..., description="Full text content of the document", min_length=10)
+    chunk_size: int = Field(300, ge=50, le=2000, description="Characters per chunk")
+    chunk_overlap: int = Field(50, ge=0, le=500, description="Overlapping characters")
+
+class IngestDocumentResponse(BaseModel):
+    status: str
+    document_title: str
+    chunks_created: int
+
+
+# ৪. সিমিলারিটি সার্চ রিকোয়েস্ট ও রেসপন্স
+class SearchRequest(BaseModel):
+    query: str = Field(..., description="Search query to match semantically", min_length=2)
+    top_k: int = Field(3, ge=1, le=10, description="Number of relevant chunks to retrieve")
+
+class SearchResultItem(BaseModel):
+    id: str
+    content: str
+    metadata: Dict[str, Any]
+    similarity_score: float
+
+class SearchResponse(BaseModel):
+    query: str
+    results: List[SearchResultItem]

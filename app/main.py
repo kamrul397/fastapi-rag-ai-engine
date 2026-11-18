@@ -3,7 +3,16 @@ from fastapi.responses import StreamingResponse
 from google.genai import types
 
 from app.core.ai_client import client, DEFAULT_MODEL
-from app.schemas.chat import PromptRequest, PromptResponse
+from app.schemas.chat import (
+    PromptRequest, 
+    PromptResponse,
+    IngestDocumentRequest,
+    IngestDocumentResponse,
+    SearchRequest,
+    SearchResponse
+)
+from app.services.chunker import chunk_text
+from app.services.vector_store import add_chunks_to_vector_store, search_similar_chunks
 
 # FastAPI অ্যাপ ইনিশিয়ালাইজেশন
 app = FastAPI(
@@ -91,3 +100,47 @@ def generate_text_stream(request: PromptRequest):
 
     # HTTP হেডার সেট করছি text/event-stream যাতে ব্রাউজার বুঝতে পারে এটি লাইভ স্ট্রিম
     return StreamingResponse(token_stream_generator(), media_type="text/event-stream")
+
+
+
+# ৫. ডকুমেন্ট ইনজেস্ট এন্ডপয়েন্ট (টেক্সট -> চাঙ্কিং -> ভেক্টর -> ChromaDB)
+@app.post("/api/documents/ingest", response_model=IngestDocumentResponse)
+def ingest_document(request: IngestDocumentRequest):
+    """
+    Ingests raw text: breaks it into overlapping chunks, generates embeddings,
+    and indexes them in ChromaDB vector store.
+    """
+    try:
+        # ১. টেক্সট চাঙ্ক করছি
+        chunks = chunk_text(
+            text=request.content,
+            chunk_size=request.chunk_size,
+            chunk_overlap=request.chunk_overlap
+        )
+
+        # ২. ভেক্টর তৈরি করে ChromaDB-তে সেভ করছি
+        added_count = add_chunks_to_vector_store(chunks=chunks, source_name=request.title)
+
+        return IngestDocumentResponse(
+            status="success",
+            document_title=request.title,
+            chunks_created=added_count
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ৬. সেমান্টিক ভেক্টর সার্চ এন্ডপয়েন্ট
+@app.post("/api/documents/search", response_model=SearchResponse)
+def search_documents(request: SearchRequest):
+    """
+    Takes a query, generates its embedding, and returns top-K nearest matching chunks.
+    """
+    try:
+        results = search_similar_chunks(query=request.query, n_results=request.top_k)
+        return SearchResponse(
+            query=request.query,
+            results=results
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
