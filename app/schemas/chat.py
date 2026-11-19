@@ -57,3 +57,19 @@ class RAGResponse(BaseModel):
     question: str
     answer: str
     sources: List[RAGSource]
+
+
+from typing import Literal
+
+# ৬. AI মডেলের কাছ থেকে আসা বাধ্যতামূলক স্ট্রাকচার্ড JSON স্কিমা
+class StructuredRAGAnswer(BaseModel):
+    answer: str = Field(..., description="The factual answer based solely on the context")
+    found_in_context: bool = Field(..., description="True if the answer was found in the context, False if missing")
+    confidence: Literal["high", "medium", "low"] = Field(..., description="Confidence level: high, medium, or low")
+    cited_chunk_ids: List[str] = Field(default_factory=list, description="List of chunk IDs actually used to formulate the answer")
+
+# ক্লায়েন্টে ফেরত পাঠানোর ফাইনাল রেসপন্স স্কিমা
+class StructuredRAGResponse(BaseModel):
+    question: str
+    data: StructuredRAGAnswer
+    retrieved_sources: List[RAGSource]

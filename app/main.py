@@ -11,9 +11,11 @@ from app.schemas.chat import (
     SearchRequest,
     SearchResponse,
     RAGRequest,
-    RAGResponse
+    RAGResponse,
+     StructuredRAGResponse
 )
-from app.services.rag import generate_rag_answer
+from app.services.rag import generate_rag_answer, generate_structured_rag_answer    
+
 from app.services.chunker import chunk_text
 from app.services.vector_store import add_chunks_to_vector_store, search_similar_chunks
 
@@ -167,6 +169,27 @@ def ask_rag(request: RAGRequest):
             question=request.question,
             answer=result["answer"],
             sources=result["sources"]
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+# ৮. স্ট্রাকচার্ড RAG এন্ডপয়েন্ট (Type-Safe JSON for Frontend Consumption)
+@app.post("/api/rag/ask-structured", response_model=StructuredRAGResponse)
+def ask_rag_structured(request: RAGRequest):
+    """
+    RAG with Guaranteed Structured JSON Output:
+    Returns answer, found_in_context flag, confidence rating, and cited IDs.
+    """
+    try:
+        result = generate_structured_rag_answer(
+            question=request.question,
+            top_k=request.top_k,
+            temperature=request.temperature
+        )
+
+        return StructuredRAGResponse(
+            question=request.question,
+            data=result["data"],
+            retrieved_sources=result["sources"]
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
