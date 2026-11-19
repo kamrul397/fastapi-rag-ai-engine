@@ -40,3 +40,20 @@ class SearchResultItem(BaseModel):
 class SearchResponse(BaseModel):
     query: str
     results: List[SearchResultItem]
+
+
+# ৫. RAG কোয়েরি রিকোয়েস্ট ও রেসপন্স
+class RAGRequest(BaseModel):
+    question: str = Field(..., description="The question you want to ask based on stored documents", min_length=2)
+    top_k: int = Field(3, ge=1, le=10, description="How many relevant chunks to retrieve for context")
+    temperature: float = Field(0.1, ge=0.0, le=1.0, description="Low temperature prevents hallucinations")
+
+class RAGSource(BaseModel):
+    id: str
+    source: str
+    similarity_score: float
+
+class RAGResponse(BaseModel):
+    question: str
+    answer: str
+    sources: List[RAGSource]

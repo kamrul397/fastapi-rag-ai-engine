@@ -9,8 +9,11 @@ from app.schemas.chat import (
     IngestDocumentRequest,
     IngestDocumentResponse,
     SearchRequest,
-    SearchResponse
+    SearchResponse,
+    RAGRequest,
+    RAGResponse
 )
+from app.services.rag import generate_rag_answer
 from app.services.chunker import chunk_text
 from app.services.vector_store import add_chunks_to_vector_store, search_similar_chunks
 
@@ -141,6 +144,29 @@ def search_documents(request: SearchRequest):
         return SearchResponse(
             query=request.query,
             results=results
+        )
+    except Exception as e:
+        raise HTTPException(status_code=500, detail=str(e))
+
+
+# ৭. RAG কোশ্চেন-অ্যান্সারিং এন্ডপয়েন্ট (Search + Context Injection + LLM Answer)
+@app.post("/api/rag/ask", response_model=RAGResponse)
+def ask_rag(request: RAGRequest):
+    """
+    Retrieval-Augmented Generation (RAG):
+    Retrieves facts from ChromaDB and forces LLM to answer strictly from those facts.
+    """
+    try:
+        result = generate_rag_answer(
+            question=request.question,
+            top_k=request.top_k,
+            temperature=request.temperature
+        )
+
+        return RAGResponse(
+            question=request.question,
+            answer=result["answer"],
+            sources=result["sources"]
         )
     except Exception as e:
         raise HTTPException(status_code=500, detail=str(e))
