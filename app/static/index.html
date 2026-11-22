@@ -1,0 +1,212 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>DocuSense AI Studio</title>
+  <link rel="stylesheet" href="/static/style.css">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+</head>
+<body>
+  <div class="app-container">
+    <!-- Header -->
+    <header class="studio-header">
+      <div class="brand">
+        <div class="brand-logo">🧠</div>
+        <div>
+          <h1 class="brand-title">DocuSense AI Studio</h1>
+          <p class="brand-subtitle">Ground-Up RAG, Vector Search & AI Engineering Platform</p>
+        </div>
+      </div>
+      <div class="system-status">
+        <span class="status-indicator"></span>
+        <span id="backend-status">Checking Backend...</span>
+      </div>
+    </header>
+
+    <!-- Navigation Tabs -->
+    <nav class="studio-nav">
+      <button class="nav-tab active" data-tab="rag-chat">
+        <span class="tab-icon">🤖</span>
+        <span>Grounded RAG Assistant</span>
+      </button>
+      <button class="nav-tab" data-tab="semantic-search">
+        <span class="tab-icon">🔍</span>
+        <span>Semantic Vector Search</span>
+      </button>
+      <button class="nav-tab" data-tab="document-ingest">
+        <span class="tab-icon">📥</span>
+        <span>Document Ingestion</span>
+      </button>
+      <button class="nav-tab" data-tab="stream-sandbox">
+        <span class="tab-icon">⚡</span>
+        <span>Live Token Stream (SSE)</span>
+      </button>
+    </nav>
+
+    <!-- Tab 1: Grounded RAG Assistant -->
+    <main class="studio-content">
+      <section id="rag-chat" class="tab-pane active">
+        <div class="pane-header">
+          <div>
+            <h2>Knowledge-Grounded Q&A</h2>
+            <p class="text-muted">Answers generated strictly from your vector database with anti-hallucination guardrails.</p>
+          </div>
+          <div class="chat-controls">
+            <label class="toggle-control" title="Return validated typed JSON with confidence ratings">
+              <input type="checkbox" id="rag-structured-toggle" checked>
+              <span class="toggle-slider"></span>
+              <span class="toggle-label">Structured JSON Mode</span>
+            </label>
+            <button id="clear-chat-btn" class="btn btn-secondary btn-sm">Clear Chat</button>
+          </div>
+        </div>
+
+        <div class="chat-window">
+          <div id="chat-messages" class="chat-messages">
+            <div class="message assistant-message">
+              <div class="message-avatar">🤖</div>
+              <div class="message-body">
+                <p>Hello! I am <strong>DocuSense</strong>, your grounded AI assistant. Ask me questions about the documents stored in your local ChromaDB vector store!</p>
+                <div class="sample-queries">
+                  <span>Try asking:</span>
+                  <button class="sample-pill" data-query="What is ChromaDB and what is it designed for?">What is ChromaDB?</button>
+                  <button class="sample-pill" data-query="What is Django and what does it include?">What is Django?</button>
+                  <button class="sample-pill" data-query="How to make a chocolate cake?">Chocolate Cake? (Guardrail Test)</button>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <form id="rag-form" class="chat-input-bar">
+            <input type="text" id="rag-input" placeholder="Ask a question based on your documents..." required autocomplete="off">
+            <button type="submit" id="rag-submit-btn" class="btn btn-primary">
+              <span>Send</span>
+              <span class="btn-spinner hidden"></span>
+            </button>
+          </form>
+        </div>
+      </section>
+
+      <!-- Tab 2: Semantic Vector Search -->
+      <section id="semantic-search" class="tab-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Semantic Vector Search Explorer</h2>
+            <p class="text-muted">Test how 3,072-dimensional embeddings and Cosine Similarity find concepts without exact keyword matches.</p>
+          </div>
+        </div>
+
+        <form id="search-form" class="search-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="search-query">Search Query / Idea</label>
+              <input type="text" id="search-query" placeholder="e.g. Where can I store representations for machine learning?" required>
+            </div>
+            <div class="form-group w-120">
+              <label for="search-top-k">Top K: <strong id="top-k-val">3</strong></label>
+              <input type="range" id="search-top-k" min="1" max="6" value="3">
+            </div>
+            <div class="form-group align-end">
+              <button type="submit" class="btn btn-primary" id="search-submit-btn">
+                <span>Run Vector Search</span>
+                <span class="btn-spinner hidden"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div id="search-results-container" class="results-container">
+          <div class="empty-state">
+            <span class="empty-icon">🔎</span>
+            <p>Enter an idea or question above to see matching vector chunks from ChromaDB with real-time similarity scores.</p>
+          </div>
+        </div>
+      </section>
+
+      <!-- Tab 3: Document Ingestion -->
+      <section id="document-ingest" class="tab-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Document Ingestion & Chunking</h2>
+            <p class="text-muted">Chunk text with sliding-window overlap, generate 3,072-D embeddings, and persist to ChromaDB.</p>
+          </div>
+          <button id="load-sample-doc-btn" class="btn btn-secondary btn-sm">Load Sample Python Guide</button>
+        </div>
+
+        <form id="ingest-form" class="ingest-form">
+          <div class="form-group">
+            <label for="doc-title">Document Title / Source Identifier</label>
+            <input type="text" id="doc-title" placeholder="e.g. fastapi_architecture_notes" required>
+          </div>
+
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="chunk-size">Chunk Size: <strong id="chunk-size-val">250</strong> characters</label>
+              <input type="range" id="chunk-size" min="100" max="1000" step="50" value="250">
+            </div>
+            <div class="form-group flex-1">
+              <label for="chunk-overlap">Chunk Overlap: <strong id="chunk-overlap-val">40</strong> characters</label>
+              <input type="range" id="chunk-overlap" min="0" max="200" step="10" value="40">
+            </div>
+          </div>
+
+          <div class="form-group">
+            <label for="doc-content">Document Text Content</label>
+            <textarea id="doc-content" rows="9" placeholder="Paste your markdown notes, technical docs, or policy text here..." required></textarea>
+          </div>
+
+          <div class="form-actions">
+            <button type="submit" id="ingest-submit-btn" class="btn btn-primary">
+              <span>Chunk & Index to Vector DB</span>
+              <span class="btn-spinner hidden"></span>
+            </button>
+            <div id="ingest-feedback" class="feedback-badge hidden"></div>
+          </div>
+        </form>
+      </section>
+
+      <!-- Tab 4: Live Token Stream Sandbox -->
+      <section id="stream-sandbox" class="tab-pane">
+        <div class="pane-header">
+          <div>
+            <h2>Server-Sent Events (SSE) Stream Sandbox</h2>
+            <p class="text-muted">Inspect how Python generators and FastAPI push tokens to the browser in real time.</p>
+          </div>
+        </div>
+
+        <form id="stream-form" class="stream-form">
+          <div class="form-row">
+            <div class="form-group flex-1">
+              <label for="stream-prompt">Prompt</label>
+              <input type="text" id="stream-prompt" value="Write a concise guide on how vector embeddings work under the hood." required>
+            </div>
+            <div class="form-group w-140">
+              <label for="stream-temp">Temperature: <strong id="stream-temp-val">0.4</strong></label>
+              <input type="range" id="stream-temp" min="0.0" max="1.5" step="0.1" value="0.4">
+            </div>
+            <div class="form-group align-end">
+              <button type="submit" id="stream-submit-btn" class="btn btn-primary">
+                <span>Start Stream</span>
+                <span class="btn-spinner hidden"></span>
+              </button>
+            </div>
+          </div>
+        </form>
+
+        <div class="stream-display-card">
+          <div class="stream-card-header">
+            <span>Live Output Stream</span>
+            <span id="stream-token-count" class="badge">Tokens: 0</span>
+          </div>
+          <div id="stream-output" class="stream-output-box">Press "Start Stream" to witness real-time token delivery via Server-Sent Events (SSE)...</div>
+        </div>
+      </section>
+    </main>
+  </div>
+
+  <script src="/static/app.js"></script>
+</body>
+</html>
