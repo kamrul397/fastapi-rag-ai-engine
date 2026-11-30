@@ -22,18 +22,48 @@ document.addEventListener('DOMContentLoaded', () => {
   const navTabs = document.querySelectorAll('.nav-tab');
   const tabPanes = document.querySelectorAll('.tab-pane');
 
+  function switchToTab(tabId) {
+    navTabs.forEach(t => t.classList.remove('active'));
+    tabPanes.forEach(p => p.classList.remove('active'));
+
+    const tabBtn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
+    const pane = document.getElementById(tabId);
+    if (tabBtn && pane) {
+      tabBtn.classList.add('active');
+      pane.classList.add('active');
+    }
+  }
+
   navTabs.forEach(tab => {
     tab.addEventListener('click', () => {
-      navTabs.forEach(t => t.classList.remove('active'));
-      tabPanes.forEach(p => p.classList.remove('active'));
-
-      tab.classList.add('active');
       const targetId = tab.dataset.tab;
-      document.getElementById(targetId)?.classList.add('active');
+      switchToTab(targetId);
     });
   });
 
-  // 3. Range Slider Value Sync
+  // 3. User Manual Handlers
+  const openGuideBtn = document.getElementById('open-guide-btn');
+  openGuideBtn?.addEventListener('click', () => {
+    switchToTab('user-manual');
+  });
+
+  document.querySelectorAll('.manual-action-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      if (action === 'quick-ingest') {
+        switchToTab('document-ingest');
+        loadSampleDocBtn?.click();
+      } else if (action === 'quick-chat') {
+        switchToTab('rag-chat');
+        document.getElementById('rag-input')?.focus();
+      } else if (action === 'quick-search') {
+        switchToTab('semantic-search');
+        document.getElementById('search-query')?.focus();
+      }
+    });
+  });
+
+  // 4. Range Slider Value Sync
   const rangeSync = [
     { input: 'search-top-k', val: 'top-k-val' },
     { input: 'chunk-size', val: 'chunk-size-val' },
@@ -48,7 +78,7 @@ document.addEventListener('DOMContentLoaded', () => {
     }
   });
 
-  // 4. Sample Document Preset Loader
+  // 5. Sample Document Preset Loader
   const loadSampleDocBtn = document.getElementById('load-sample-doc-btn');
   const docTitleInput = document.getElementById('doc-title');
   const docContentInput = document.getElementById('doc-content');
@@ -64,7 +94,7 @@ Meanwhile, Django is a full-stack batteries-included web framework that includes
 In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrieving factual context from a vector database and injecting it into the LLM prompt to prevent hallucinations and provide source citations.`;
   });
 
-  // 5. Document Ingestion Form
+  // 6. Document Ingestion Form
   const ingestForm = document.getElementById('ingest-form');
   const ingestSubmitBtn = document.getElementById('ingest-submit-btn');
   const ingestFeedback = document.getElementById('ingest-feedback');
@@ -104,7 +134,7 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     }
   });
 
-  // 6. Semantic Vector Search Form
+  // 7. Semantic Vector Search Form
   const searchForm = document.getElementById('search-form');
   const searchSubmitBtn = document.getElementById('search-submit-btn');
   const searchResultsContainer = document.getElementById('search-results-container');
@@ -163,7 +193,7 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     }
   });
 
-  // 7. Grounded RAG Q&A Assistant
+  // 8. Grounded RAG Q&A Assistant
   const ragForm = document.getElementById('rag-form');
   const ragInput = document.getElementById('rag-input');
   const ragSubmitBtn = document.getElementById('rag-submit-btn');
@@ -265,7 +295,7 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  // 8. Server-Sent Events (SSE) Live Token Streaming Sandbox
+  // 9. Server-Sent Events (SSE) Live Token Streaming Sandbox
   const streamForm = document.getElementById('stream-form');
   const streamSubmitBtn = document.getElementById('stream-submit-btn');
   const streamOutput = document.getElementById('stream-output');
