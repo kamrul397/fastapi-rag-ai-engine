@@ -4,7 +4,7 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
   <title>DocuSense AI Studio</title>
-  <link rel="stylesheet" href="/static/style.css">
+  <link rel="stylesheet" href="/static/style.css?v=2.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
   <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
@@ -21,8 +21,8 @@
         </div>
       </div>
       <div class="header-actions">
-        <button id="open-guide-btn" class="btn btn-secondary btn-sm">
-          <span>📖 How to Use (ব্যবহার নির্দেশিকা)</span>
+        <button id="open-guide-btn" class="btn btn-secondary btn-sm" onclick="window.docuSenseSwitchTab && window.docuSenseSwitchTab('user-manual')">
+          <span>📖 User Manual & Guide</span>
         </button>
         <div class="system-status">
           <span class="status-indicator"></span>
@@ -215,38 +215,38 @@
         </div>
       </section>
 
-      <!-- Tab 5: User Manual & Interactive Guide -->
+      <!-- Tab 5: User Manual & Interactive Guide (All English) -->
       <section id="user-manual" class="tab-pane">
         <div class="pane-header">
           <div>
-            <h2>📖 User Manual & How to Use (ব্যবহার নির্দেশিকা)</h2>
-            <p class="text-muted">Welcome to DocuSense! Follow this interactive step-by-step guide to get the most out of this AI platform.</p>
+            <h2>📖 User Manual & How to Use</h2>
+            <p class="text-muted">Welcome to DocuSense! Follow this interactive step-by-step guide to explore all platform features.</p>
           </div>
         </div>
 
         <div class="manual-container">
           <!-- Quick Flow Card -->
           <div class="manual-flow-card">
-            <h3 class="manual-section-title">⚡ 3-Minute Quick Start Flow (৩ মিনিটে শুরু করার নিয়ম)</h3>
+            <h3 class="manual-section-title">⚡ 3-Minute Quick Start Workflow</h3>
             <div class="flow-steps-grid">
               <div class="flow-step-item">
-                <div class="step-badge">ধাপ ১</div>
-                <h4>📥 তথ্য আপলোড (Ingestion)</h4>
-                <p>যেকোনো টেক্সট বা নোট পেস্ট করে ChromaDB ভেক্টর ডাটাবেসে সেভ করুন।</p>
+                <div class="step-badge">Step 1</div>
+                <h4>📥 Ingest Knowledge</h4>
+                <p>Paste any technical notes, documentation, or policy text to chunk and index into local ChromaDB.</p>
                 <button class="manual-action-btn" data-action="quick-ingest">⚡ Go to Ingestion Tab</button>
               </div>
 
               <div class="flow-step-item">
-                <div class="step-badge">ধাপ ২</div>
-                <h4>🤖 প্রশ্ন করুন (Grounded Q&A)</h4>
-                <p>আপনার আপলোড করা তথ্যের ওপর প্রশ্ন করুন। AI নিখুঁত রেফারেন্স সহ উত্তর দেবে।</p>
+                <div class="step-badge">Step 2</div>
+                <h4>🤖 Ask Grounded Questions</h4>
+                <p>Ask questions strictly grounded in your stored documents. AI cites exact source chunk references.</p>
                 <button class="manual-action-btn" data-action="quick-chat">⚡ Go to RAG Assistant</button>
               </div>
 
               <div class="flow-step-item">
-                <div class="step-badge">ধাপ ৩</div>
-                <h4>🔍 সেমান্টিক সার্চ (Vector Search)</h4>
-                <p>হুবহু শব্দ না মিলেও ভাবার্থ দিয়ে ডাটাবেসের চাঙ্ক ও স্কোর দেখুন।</p>
+                <div class="step-badge">Step 3</div>
+                <h4>🔍 Semantic Vector Search</h4>
+                <p>Discover how 3,072-D cosine similarity matches meanings without requiring exact keyword matches.</p>
                 <button class="manual-action-btn" data-action="quick-search">⚡ Go to Search</button>
               </div>
             </div>
@@ -259,19 +259,19 @@
               <div class="manual-card-header">
                 <span class="manual-icon">📥</span>
                 <div>
-                  <h4>1. Document Ingestion (ডকুমেন্ট চাঙ্কিং ও সেভ)</h4>
+                  <h4>1. Document Ingestion & Chunking</h4>
                   <span class="manual-badge">Knowledge Base</span>
                 </div>
               </div>
               <div class="manual-card-body">
-                <p><strong>কীভাবে ব্যবহার করবেন:</strong></p>
+                <p><strong>How to use:</strong></p>
                 <ol>
-                  <li><strong>Document Ingestion</strong> ট্যাবে যান।</li>
-                  <li>আপনার কোম্পানির পলিসি, পড়াশোনার নোট বা টেকনিক্যাল গাইড পেস্ট করুন (বা <code>Load Sample Python Guide</code> চাপুন)।</li>
-                  <li><code>Chunk Size</code> (টুকরোর সাইজ) ও <code>Overlap</code> ঠিক করে <strong>Chunk & Index to Vector DB</strong> চাপুন।</li>
+                  <li>Navigate to the <strong>Document Ingestion</strong> tab.</li>
+                  <li>Paste your documentation, lecture notes, or guidelines (or click <code>Load Sample Python Guide</code>).</li>
+                  <li>Adjust <code>Chunk Size</code> and <code>Overlap</code> sliders, then click <strong>Chunk & Index to Vector DB</strong>.</li>
                 </ol>
                 <div class="pro-tip">
-                  💡 <strong>আন্ডার দ্য হুড:</strong> গুগল মডেল টেক্সট পড়ে ৩,০৭২ মাত্রার ভেক্টর তৈরি করে লোকাল ChromaDB ডাটাবেসে সেভ করে।
+                  💡 <strong>Under the Hood:</strong> Text is split into overlapping chunks, passed to Google's embedding model to generate 3,072-dimensional vectors, and indexed in local ChromaDB.
                 </div>
               </div>
             </div>
@@ -281,19 +281,19 @@
               <div class="manual-card-header">
                 <span class="manual-icon">🤖</span>
                 <div>
-                  <h4>2. Grounded RAG Assistant (প্রমাণভিত্তিক প্রশ্নোত্তর)</h4>
+                  <h4>2. Grounded RAG Assistant (Q&A)</h4>
                   <span class="manual-badge">Anti-Hallucination</span>
                 </div>
               </div>
               <div class="manual-card-body">
-                <p><strong>কীভাবে ব্যবহার করবেন:</strong></p>
+                <p><strong>How to use:</strong></p>
                 <ol>
-                  <li><strong>Grounded RAG Assistant</strong> ট্যাবে যান।</li>
-                  <li>নিচের ইনপুট বক্সে আপনার আপলোড করা ফাইল সম্পর্কিত যেকোনো প্রশ্ন টাইপ করে <strong>Send</strong> চাপুন।</li>
-                  <li><strong>Structured JSON Mode:</strong> অন রাখলে AI উত্তরের সাথে কনফিডেন্স স্কোর (High/Medium) ও কোন চাঙ্ক থেকে উত্তর নিয়েছে (Ref: chunk_1) তা নির্দিষ্ট করে দেখাবে।</li>
+                  <li>Navigate to the <strong>Grounded RAG Assistant</strong> tab.</li>
+                  <li>Type any question related to your ingested documents into the chat bar and click <strong>Send</strong>.</li>
+                  <li><strong>Structured JSON Mode:</strong> When active, the model returns validated typed JSON with confidence ratings (High / Medium) and cited chunk references (e.g. <code>Ref: chunk_1</code>).</li>
                 </ol>
                 <div class="pro-tip">
-                  💡 <strong>হ্যালুসিনেশন গার্ডরেইল টেস্ট:</strong> ডকুমেন্টে নেই এমন প্রশ্ন করুন (যেমন: <em>"How to bake a cake?"</em>)। AI বানিয়ে উত্তর না দিয়ে বলবে সে এটি জানে না!
+                  💡 <strong>Anti-Hallucination Guardrail Test:</strong> Ask an out-of-domain question (e.g. <em>"How to make a chocolate cake?"</em>). The model respects its prompt bounds and refuses to invent an answer!
                 </div>
               </div>
             </div>
@@ -303,19 +303,19 @@
               <div class="manual-card-header">
                 <span class="manual-icon">🔍</span>
                 <div>
-                  <h4>3. Semantic Vector Search (অর্থ দিয়ে সার্চ)</h4>
+                  <h4>3. Semantic Vector Search Explorer</h4>
                   <span class="manual-badge">Cosine Similarity</span>
                 </div>
               </div>
               <div class="manual-card-body">
-                <p><strong>কীভাবে ব্যবহার করবেন:</strong></p>
+                <p><strong>How to use:</strong></p>
                 <ol>
-                  <li><strong>Semantic Vector Search</strong> ট্যাবে যান।</li>
-                  <li>যেকোনো আইডিয়া লিখে সার্চ করুন। যেমন: <em>"Where can I store representations for machine learning?"</em></li>
-                  <li>দেখবেন হুবহু শব্দ না মিলেও ChromaDB-র চাঙ্কটি ১০০% ম্যাচ করে তুলে এনেছে!</li>
+                  <li>Navigate to the <strong>Semantic Vector Search</strong> tab.</li>
+                  <li>Search for concepts using natural language (e.g. <em>"Where can I store representations for machine learning?"</em>).</li>
+                  <li>ChromaDB returns matching chunks ranked by cosine distance, even with zero literal keyword overlap.</li>
                 </ol>
                 <div class="pro-tip">
-                  💡 <strong>কসাইন সিমিলারিটি বার:</strong> প্রতিটি রেজাল্ট কার্ডের পাশে পার্সেন্টেজ স্কোর দেখায় যে প্রশ্নের সাথে প্যারাগ্রাফের অর্থ কতটুকু মিলেছে।
+                  💡 <strong>Cosine Similarity Meter:</strong> The progress bar shows the exact geometric angle similarity score between your query vector and stored document vectors.
                 </div>
               </div>
             </div>
@@ -325,19 +325,19 @@
               <div class="manual-card-header">
                 <span class="manual-icon">⚡</span>
                 <div>
-                  <h4>4. Live Token Stream (রিয়েলটাইম স্ট্রিমিং)</h4>
+                  <h4>4. Live Token Stream Sandbox</h4>
                   <span class="manual-badge">SSE Protocol</span>
                 </div>
               </div>
               <div class="manual-card-body">
-                <p><strong>কীভাবে ব্যবহার করবেন:</strong></p>
+                <p><strong>How to use:</strong></p>
                 <ol>
-                  <li><strong>Live Token Stream</strong> ট্যাবে যান।</li>
-                  <li>একটি বড় প্রম্পট লিখে <strong>Start Stream</strong> চাপুন।</li>
-                  <li>মডেল পুরো উত্তর একবারে না পাঠিয়ে কীভাবে প্রতিটি শব্দ তৈরি হওয়ার সাথে সাথে টাইপরাইটারের মতো পুশ করে তা দেখুন।</li>
+                  <li>Navigate to the <strong>Live Token Stream</strong> tab.</li>
+                  <li>Enter a prompt and click <strong>Start Stream</strong>.</li>
+                  <li>Witness how Python generators push individual tokens over HTTP using Server-Sent Events (SSE) without blocking the thread.</li>
                 </ol>
                 <div class="pro-tip">
-                  💡 <strong>টোকেন কাউন্টার:</strong> নিচে কতটি টোকেন রিসিভ হচ্ছে তা লাইভ কাউন্ট হতে দেখতে পাবেন।
+                  💡 <strong>Live Token Counter:</strong> Tracks arriving tokens in real time, delivering a typewriter experience identical to ChatGPT and Claude.
                 </div>
               </div>
             </div>
@@ -347,6 +347,6 @@
     </main>
   </div>
 
-  <script src="/static/app.js"></script>
+  <script src="/static/app.js?v=2.0"></script>
 </body>
 </html>

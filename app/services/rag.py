@@ -13,16 +13,16 @@ def generate_rag_answer(question: str, top_k: int = 3, temperature: float = 0.1)
     2. Format the context into a grounded prompt with strict anti-hallucination guardrails.
     3. Generate the factual answer using Gemini LLM.
     """
-    # ধাপ ১: রিট্রিভাল (ChromaDB থেকে সবচেয়ে প্রাসঙ্গিক চাঙ্কগুলো তুলে আনা)
+    # Step 1: Retrieval (Fetch top matching chunks from ChromaDB)
     retrieved_chunks = search_similar_chunks(query=question, n_results=top_k)
 
     if not retrieved_chunks:
         return {
-            "answer": "ডাটাবেসে কোনো প্রাসঙ্গিক ডকুমেন্ট খুঁজে পাওয়া যায়নি। দয়া করে আগে ডকুমেন্ট ইনজেস্ট করুন।",
+            "answer": "No relevant documents found in the database. Please ingest some documents first.",
             "sources": []
         }
 
-    # ধাপ ২: কনটেক্সট তৈরি করা (অগমেন্টেশন)
+    # Step 2: Augmentation (Format context chunks)
     context_blocks = []
     for chunk in retrieved_chunks:
         chunk_header = f"[Source: {chunk['metadata'].get('source', 'Unknown')} | ID: {chunk['id']}]"
@@ -30,7 +30,7 @@ def generate_rag_answer(question: str, top_k: int = 3, temperature: float = 0.1)
 
     formatted_context = "\n\n---\n\n".join(context_blocks)
 
-    # ধাপ ৩: গ্রাউন্ডেড প্রম্পট তৈরি (পাহারা বা Guardrails সহ)
+    # Step 3: Prompt Grounding & Guardrails
     system_instruction = (
         "You are DocuSense, a precise, factual AI Assistant.\n"
         "Your task is to answer the user's question STRICTLY based on the provided Context.\n\n"
@@ -49,7 +49,7 @@ def generate_rag_answer(question: str, top_k: int = 3, temperature: float = 0.1)
         f"Grounded Answer:"
     )
 
-    # ধাপ ৪: LLM দিয়ে উত্তর জেনারেট করা (কম টেম্পারেচার দিয়ে যাতে বানিয়ে না বলে)
+    # Step 4: LLM Generation with Low Temperature
     config = types.GenerateContentConfig(
         system_instruction=system_instruction,
         temperature=temperature,
@@ -75,13 +75,23 @@ def generate_rag_answer(question: str, top_k: int = 3, temperature: float = 0.1)
     }
 
 
-
 def generate_structured_rag_answer(question: str, top_k: int = 3, temperature: float = 0.1) -> Dict[str, Any]:
     """
     RAG with Constrained JSON Decoding:
     Forces the LLM to output a validated StructuredRAGAnswer JSON object.
     """
     retrieved_chunks = search_similar_chunks(query=question, n_results=top_k)
+
+    if not retrieved_chunks:
+        return {
+            "data": StructuredRAGAnswer(
+                answer="No relevant documents found in the database. Please ingest some documents first.",
+                found_in_context=False,
+                confidence="low",
+                cited_chunk_ids=[]
+            ),
+            "sources": []
+        }
 
     context_blocks = []
     for chunk in retrieved_chunks:
@@ -99,7 +109,6 @@ def generate_structured_rag_answer(question: str, top_k: int = 3, temperature: f
 
     user_prompt = f"Context:\n{formatted_context}\n\nQuestion: {question}"
 
-    # গুগলের কনস্ট্রেইন্ড ডিকোডিং কনফিগ
     config = types.GenerateContentConfig(
         system_instruction=system_instruction,
         temperature=temperature,
@@ -114,7 +123,6 @@ def generate_structured_rag_answer(question: str, top_k: int = 3, temperature: f
         config=config
     )
 
-    # রেসপন্স স্ট্রিং থেকে Pydantic মডেল অবজেক্টে ভ্যালিডেট করছি
     structured_data = StructuredRAGAnswer.model_validate_json(response.text)
 
     return {

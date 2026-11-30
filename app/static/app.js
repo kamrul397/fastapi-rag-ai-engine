@@ -1,4 +1,22 @@
 // DocuSense AI Studio Client Logic
+
+// Global tab switcher accessible anywhere
+function docuSenseSwitchTab(tabId) {
+  const navTabs = document.querySelectorAll('.nav-tab');
+  const tabPanes = document.querySelectorAll('.tab-pane');
+
+  navTabs.forEach(t => t.classList.remove('active'));
+  tabPanes.forEach(p => p.classList.remove('active'));
+
+  const tabBtn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
+  const pane = document.getElementById(tabId);
+  if (tabBtn && pane) {
+    tabBtn.classList.add('active');
+    pane.classList.add('active');
+  }
+}
+window.docuSenseSwitchTab = docuSenseSwitchTab;
+
 document.addEventListener('DOMContentLoaded', () => {
   // 1. Check Backend Health
   const statusIndicator = document.querySelector('.status-indicator');
@@ -20,44 +38,32 @@ document.addEventListener('DOMContentLoaded', () => {
 
   // 2. Tab Navigation
   const navTabs = document.querySelectorAll('.nav-tab');
-  const tabPanes = document.querySelectorAll('.tab-pane');
-
-  function switchToTab(tabId) {
-    navTabs.forEach(t => t.classList.remove('active'));
-    tabPanes.forEach(p => p.classList.remove('active'));
-
-    const tabBtn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
-    const pane = document.getElementById(tabId);
-    if (tabBtn && pane) {
-      tabBtn.classList.add('active');
-      pane.classList.add('active');
-    }
-  }
 
   navTabs.forEach(tab => {
     tab.addEventListener('click', () => {
       const targetId = tab.dataset.tab;
-      switchToTab(targetId);
+      docuSenseSwitchTab(targetId);
     });
   });
 
   // 3. User Manual Handlers
   const openGuideBtn = document.getElementById('open-guide-btn');
-  openGuideBtn?.addEventListener('click', () => {
-    switchToTab('user-manual');
+  openGuideBtn?.addEventListener('click', (e) => {
+    e.preventDefault();
+    docuSenseSwitchTab('user-manual');
   });
 
   document.querySelectorAll('.manual-action-btn').forEach(btn => {
     btn.addEventListener('click', () => {
       const action = btn.dataset.action;
       if (action === 'quick-ingest') {
-        switchToTab('document-ingest');
+        docuSenseSwitchTab('document-ingest');
         loadSampleDocBtn?.click();
       } else if (action === 'quick-chat') {
-        switchToTab('rag-chat');
+        docuSenseSwitchTab('rag-chat');
         document.getElementById('rag-input')?.focus();
       } else if (action === 'quick-search') {
-        switchToTab('semantic-search');
+        docuSenseSwitchTab('semantic-search');
         document.getElementById('search-query')?.focus();
       }
     });
@@ -225,7 +231,6 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     const question = ragInput.value.trim();
     if (!question) return;
 
-    // Append User Message
     appendMessage('user', escapeHtml(question));
     ragInput.value = '';
 
@@ -233,7 +238,6 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     btnSpinner.classList.remove('hidden');
     ragSubmitBtn.disabled = true;
 
-    // Temporary loading placeholder
     const loadingId = 'loading-' + Date.now();
     appendMessage('assistant', '<span class="text-muted">Searching ChromaDB and consulting Gemini model...</span>', loadingId);
 
@@ -325,7 +329,6 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
         throw new Error(errData.detail || 'Streaming connection failed');
       }
 
-      // Native Web Stream Reader for SSE
       const reader = res.body.getReader();
       const decoder = new TextDecoder('utf-8');
       let accumulatedTokens = 0;
