@@ -3,350 +3,407 @@
 <head>
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="color-scheme" content="dark">
   <title>DocuSense AI Studio</title>
-  <link rel="stylesheet" href="/static/style.css?v=2.0">
+  <link rel="icon" type="image/svg+xml" href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Cdefs%3E%3ClinearGradient id='g' x1='0' y1='0' x2='1' y2='1'%3E%3Cstop offset='0%25' stop-color='%236366f1'/%3E%3Cstop offset='100%25' stop-color='%2306b6d4'/%3E%3C/linearGradient%3E%3C/defs%3E%3Crect width='32' height='32' rx='8' fill='url(%23g)'/%3E%3Cpath d='M16 7a5 5 0 0 0-5 5v1a3 3 0 0 0-1 5.83A3.5 3.5 0 0 0 13.5 24H15v-9h2v9h1.5a3.5 3.5 0 0 0 3.5-5.17A3 3 0 0 0 21 13v-1a5 5 0 0 0-5-5Z' fill='white'/%3E%3C/svg%3E">
+  <link rel="stylesheet" href="/static/style.css?v=3.0">
   <link rel="preconnect" href="https://fonts.googleapis.com">
   <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-  <link href="https://fonts.googleapis.com/css2?family=Plus+Jakarta+Sans:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
+  <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=JetBrains+Mono:wght@400;500&display=swap" rel="stylesheet">
 </head>
 <body>
-  <div class="app-container">
-    <!-- Header -->
-    <header class="studio-header">
-      <div class="brand">
-        <div class="brand-logo">🧠</div>
-        <div>
-          <h1 class="brand-title">DocuSense AI Studio</h1>
-          <p class="brand-subtitle">Ground-Up RAG, Vector Search & AI Engineering Platform</p>
+  <div class="workbench">
+    <!-- Sidebar Shell -->
+    <aside class="sidebar" aria-label="Studio navigation">
+      <div class="sidebar-brand">
+        <div class="brand-mark" aria-hidden="true">
+          <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+            <path d="M12 2a5 5 0 0 1 5 5v2a3 3 0 0 1 2 5.24A3.5 3.5 0 0 1 16.5 21H14v-9h-4v9H7.5A3.5 3.5 0 0 1 5 14.24 3 3 0 0 1 7 9V7a5 5 0 0 1 5-5Z"/>
+          </svg>
+        </div>
+        <div class="brand-copy">
+          <span class="brand-name">DocuSense</span>
+          <span class="brand-tag">AI Studio v1.0</span>
         </div>
       </div>
-      <div class="header-actions">
-        <button id="open-guide-btn" class="btn btn-secondary btn-sm" onclick="window.docuSenseSwitchTab && window.docuSenseSwitchTab('user-manual')">
-          <span>📖 User Manual & Guide</span>
+
+      <nav class="sidebar-nav" aria-label="Workspace views">
+        <button type="button" class="nav-item active" data-view="rag-chat" aria-current="page">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M21 15a2 2 0 0 1-2 2H7l-4 4V5a2 2 0 0 1 2-2h14a2 2 0 0 1 2 2z"/>
+          </svg>
+          <span>RAG Assistant</span>
         </button>
-        <div class="system-status">
-          <span class="status-indicator"></span>
-          <span id="backend-status">Checking Backend...</span>
+
+        <button type="button" class="nav-item" data-view="semantic-search">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+          </svg>
+          <span>Vector Search</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="document-ingest">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M14.5 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V7.5L14.5 2z"/><polyline points="14 2 14 8 20 8"/><path d="M12 18v-6"/><path d="m9 15 3-3 3 3"/>
+          </svg>
+          <span>Ingest Docs</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="stream-sandbox">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <polygon points="13 2 3 14 12 14 11 22 21 10 12 10 13 2"/>
+          </svg>
+          <span>Token Stream</span>
+        </button>
+
+        <button type="button" class="nav-item" data-view="user-manual">
+          <svg class="nav-icon" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+            <path d="M2 3h6a4 4 0 0 1 4 4v14a3 3 0 0 0-3-3H2z"/><path d="M22 3h-6a4 4 0 0 0-4 4v14a3 3 0 0 1 3-3h7z"/>
+          </svg>
+          <span>User Manual</span>
+        </button>
+      </nav>
+
+      <div class="sidebar-footer">
+        <div class="telemetry-card">
+          <div class="telemetry-row">
+            <span class="status-dot" id="status-dot" aria-hidden="true"></span>
+            <span class="telemetry-label" id="backend-status">Checking API...</span>
+          </div>
+          <div class="telemetry-specs">
+            <span class="spec-pill">gemini-3.5-flash-lite</span>
+            <span class="spec-pill">3072-D ChromaDB</span>
+          </div>
         </div>
+        <a href="/docs" target="_blank" rel="noopener noreferrer" class="docs-link">
+          <span>Swagger API Docs</span>
+          <svg width="13" height="13" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" aria-hidden="true">
+            <path d="M18 13v6a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2V8a2 2 0 0 1 2-2h6"/><polyline points="15 3 21 3 21 9"/><line x1="10" y1="14" x2="21" y2="3"/>
+          </svg>
+        </a>
       </div>
-    </header>
+    </aside>
 
-    <!-- Navigation Tabs -->
-    <nav class="studio-nav">
-      <button class="nav-tab active" data-tab="rag-chat">
-        <span class="tab-icon">🤖</span>
-        <span>Grounded RAG Assistant</span>
-      </button>
-      <button class="nav-tab" data-tab="semantic-search">
-        <span class="tab-icon">🔍</span>
-        <span>Semantic Vector Search</span>
-      </button>
-      <button class="nav-tab" data-tab="document-ingest">
-        <span class="tab-icon">📥</span>
-        <span>Document Ingestion</span>
-      </button>
-      <button class="nav-tab" data-tab="stream-sandbox">
-        <span class="tab-icon">⚡</span>
-        <span>Live Token Stream (SSE)</span>
-      </button>
-      <button class="nav-tab" data-tab="user-manual">
-        <span class="tab-icon">📖</span>
-        <span>User Manual & Guide</span>
-      </button>
-    </nav>
-
-    <!-- Main Content Area -->
-    <main class="studio-content">
-      <!-- Tab 1: Grounded RAG Assistant -->
-      <section id="rag-chat" class="tab-pane active">
-        <div class="pane-header">
+    <!-- Main Workspace -->
+    <main class="workspace">
+      <!-- View 1: Grounded RAG Assistant -->
+      <section id="rag-chat" class="view-pane active" aria-labelledby="rag-heading">
+        <header class="view-header">
           <div>
-            <h2>Knowledge-Grounded Q&A</h2>
-            <p class="text-muted">Answers generated strictly from your vector database with anti-hallucination guardrails.</p>
+            <h1 id="rag-heading">Grounded RAG Assistant</h1>
+            <p class="view-subtitle">Answers constrained strictly to your ChromaDB context with source citations.</p>
           </div>
-          <div class="chat-controls">
-            <label class="toggle-control" title="Return validated typed JSON with confidence ratings">
+          <div class="header-controls">
+            <label class="switch-control" for="rag-structured-toggle">
               <input type="checkbox" id="rag-structured-toggle" checked>
-              <span class="toggle-slider"></span>
-              <span class="toggle-label">Structured JSON Mode</span>
+              <span class="switch-track" aria-hidden="true"></span>
+              <span class="switch-text">Structured JSON</span>
             </label>
-            <button id="clear-chat-btn" class="btn btn-secondary btn-sm">Clear Chat</button>
+            <div class="select-pill">
+              <label for="rag-top-k">Top K</label>
+              <select id="rag-top-k" name="rag_top_k">
+                <option value="2">2</option>
+                <option value="3" selected>3</option>
+                <option value="5">5</option>
+              </select>
+            </div>
+            <button type="button" id="clear-chat-btn" class="btn btn-ghost btn-sm">Clear</button>
           </div>
-        </div>
+        </header>
 
-        <div class="chat-window">
-          <div id="chat-messages" class="chat-messages">
-            <div class="message assistant-message">
-              <div class="message-avatar">🤖</div>
-              <div class="message-body">
-                <p>Hello! I am <strong>DocuSense</strong>, your grounded AI assistant. Ask me questions about the documents stored in your local ChromaDB vector store!</p>
-                <div class="sample-queries">
-                  <span>Try asking:</span>
-                  <button class="sample-pill" data-query="What is ChromaDB and what is it designed for?">What is ChromaDB?</button>
-                  <button class="sample-pill" data-query="What is Django and what does it include?">What is Django?</button>
-                  <button class="sample-pill" data-query="How to make a chocolate cake?">Chocolate Cake? (Guardrail Test)</button>
+        <div class="chat-shell">
+          <div id="chat-messages" class="chat-scroll scroller" aria-live="polite">
+            <article class="msg msg-assistant">
+              <div class="msg-avatar" aria-hidden="true">AI</div>
+              <div class="msg-content">
+                <p>Welcome to <strong>DocuSense AI Studio</strong>. Ask any question grounded in your stored vector documents, or load the sample guide first in <strong>Ingest Docs</strong>.</p>
+                <div class="prompt-chips">
+                  <span class="chips-label">Try asking:</span>
+                  <button type="button" class="chip-btn" data-query="What is ChromaDB and what is it designed for?">What is ChromaDB?</button>
+                  <button type="button" class="chip-btn" data-query="What is Django and what does it include?">What is Django?</button>
+                  <button type="button" class="chip-btn" data-query="How can I bake a chocolate cake?">Chocolate cake? (Guardrail test)</button>
                 </div>
               </div>
-            </div>
+            </article>
           </div>
 
-          <form id="rag-form" class="chat-input-bar">
-            <input type="text" id="rag-input" placeholder="Ask a question based on your documents..." required autocomplete="off">
+          <form id="rag-form" class="composer">
+            <label for="rag-input" class="visually-hidden">Ask a question based on your documents</label>
+            <input
+              type="text"
+              id="rag-input"
+              name="question"
+              placeholder="Ask a question grounded in your documents..."
+              autocomplete="off"
+              enterkeyhint="send"
+              required
+            >
             <button type="submit" id="rag-submit-btn" class="btn btn-primary">
               <span>Send</span>
-              <span class="btn-spinner hidden"></span>
+              <span class="spinner hidden" aria-hidden="true"></span>
             </button>
           </form>
         </div>
       </section>
 
-      <!-- Tab 2: Semantic Vector Search -->
-      <section id="semantic-search" class="tab-pane">
-        <div class="pane-header">
+      <!-- View 2: Semantic Vector Search -->
+      <section id="semantic-search" class="view-pane" aria-labelledby="search-heading" hidden>
+        <header class="view-header">
           <div>
-            <h2>Semantic Vector Search Explorer</h2>
-            <p class="text-muted">Test how 3,072-dimensional embeddings and Cosine Similarity find concepts without exact keyword matches.</p>
+            <h1 id="search-heading">Semantic Vector Search</h1>
+            <p class="view-subtitle">Query 3,072-dimensional embeddings by meaning using cosine similarity.</p>
+          </div>
+        </header>
+
+        <search class="search-panel">
+          <form id="search-form" class="search-form">
+            <div class="form-grid-search">
+              <div class="field">
+                <label for="search-query">Search Query / Concept</label>
+                <input
+                  type="search"
+                  id="search-query"
+                  name="query"
+                  placeholder="e.g. Where can I store representations for machine learning?"
+                  spellcheck="false"
+                  enterkeyhint="search"
+                  required
+                >
+              </div>
+              <div class="field field-compact">
+                <label for="search-top-k">Top K Results: <strong id="top-k-val">3</strong></label>
+                <input type="range" id="search-top-k" name="top_k" min="1" max="8" value="3">
+              </div>
+              <div class="field-action">
+                <button type="submit" id="search-submit-btn" class="btn btn-primary">
+                  <span>Search Vectors</span>
+                  <span class="spinner hidden" aria-hidden="true"></span>
+                </button>
+              </div>
+            </div>
+          </form>
+        </search>
+
+        <div id="search-results-container" class="results-scroll scroller" aria-live="polite">
+          <div class="empty-card">
+            <svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5" aria-hidden="true">
+              <circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/>
+            </svg>
+            <h2>Search by Meaning, Not Exact Keywords</h2>
+            <p>Enter a concept above to inspect the nearest matching chunks and cosine similarity scores from ChromaDB.</p>
           </div>
         </div>
+      </section>
 
-        <form id="search-form" class="search-form">
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label for="search-query">Search Query / Idea</label>
-              <input type="text" id="search-query" placeholder="e.g. Where can I store representations for machine learning?" required>
+      <!-- View 3: Document Ingestion -->
+      <section id="document-ingest" class="view-pane" aria-labelledby="ingest-heading" hidden>
+        <header class="view-header">
+          <div>
+            <h1 id="ingest-heading">Document Ingestion &amp; Chunking</h1>
+            <p class="view-subtitle">Split documents with sliding-window overlap and index 3,072-D vectors into ChromaDB.</p>
+          </div>
+          <div class="header-controls">
+            <label class="btn btn-ghost btn-sm file-upload-btn" for="file-import-input">
+              Import .txt / .md
+              <input type="file" id="file-import-input" accept=".txt,.md,text/plain,text/markdown" class="visually-hidden">
+            </label>
+            <button type="button" id="load-sample-doc-btn" class="btn btn-secondary btn-sm">Load Sample Guide</button>
+          </div>
+        </header>
+
+        <div class="ingest-layout scroller">
+          <form id="ingest-form" class="ingest-form-card">
+            <div class="field">
+              <label for="doc-title">Document Title / Source ID</label>
+              <input
+                type="text"
+                id="doc-title"
+                name="title"
+                placeholder="e.g. fastapi_architecture_notes"
+                autocorrect="off"
+                autocapitalize="none"
+                spellcheck="false"
+                required
+              >
             </div>
-            <div class="form-group w-120">
-              <label for="search-top-k">Top K: <strong id="top-k-val">3</strong></label>
-              <input type="range" id="search-top-k" min="1" max="6" value="3">
+
+            <div class="field">
+              <div class="label-row">
+                <label for="doc-content">Document Content</label>
+                <span id="doc-stats" class="stat-muted">0 chars • ~0 chunks</span>
+              </div>
+              <textarea
+                id="doc-content"
+                name="content"
+                rows="10"
+                placeholder="Paste technical notes, documentation, or import a .txt / .md file..."
+                required
+              ></textarea>
             </div>
-            <div class="form-group align-end">
-              <button type="submit" class="btn btn-primary" id="search-submit-btn">
-                <span>Run Vector Search</span>
-                <span class="btn-spinner hidden"></span>
+
+            <div class="ingest-footer">
+              <button type="submit" id="ingest-submit-btn" class="btn btn-primary">
+                <span>Chunk &amp; Index to Vector DB</span>
+                <span class="spinner hidden" aria-hidden="true"></span>
               </button>
+              <div id="ingest-feedback" class="status-banner hidden" role="status" aria-live="polite"></div>
             </div>
-          </div>
-        </form>
+          </form>
 
-        <div id="search-results-container" class="results-container">
-          <div class="empty-state">
-            <span class="empty-icon">🔎</span>
-            <p>Enter an idea or question above to see matching vector chunks from ChromaDB with real-time similarity scores.</p>
-          </div>
+          <aside class="chunk-config-card" aria-label="Chunking parameters">
+            <h2>Chunking Strategy</h2>
+            <p class="config-desc">Smaller chunks improve search precision; overlap prevents sentences from losing context at boundaries.</p>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="chunk-size">Chunk Size</label>
+                <span class="value-badge"><strong id="chunk-size-val">250</strong> chars</span>
+              </div>
+              <input type="range" id="chunk-size" name="chunk_size" min="100" max="1000" step="50" value="250">
+            </div>
+
+            <div class="field">
+              <div class="label-row">
+                <label for="chunk-overlap">Sliding Overlap</label>
+                <span class="value-badge"><strong id="chunk-overlap-val">40</strong> chars</span>
+              </div>
+              <input type="range" id="chunk-overlap" name="chunk_overlap" min="0" max="200" step="10" value="40">
+            </div>
+
+            <div class="pipeline-mini">
+              <div class="pipe-step"><span>1</span> Sliding-Window Chunker</div>
+              <div class="pipe-step"><span>2</span> gemini-embedding-001 (3,072-D)</div>
+              <div class="pipe-step"><span>3</span> ChromaDB Cosine Index</div>
+            </div>
+          </aside>
         </div>
       </section>
 
-      <!-- Tab 3: Document Ingestion -->
-      <section id="document-ingest" class="tab-pane">
-        <div class="pane-header">
+      <!-- View 4: Live Token Stream (SSE) -->
+      <section id="stream-sandbox" class="view-pane" aria-labelledby="stream-heading" hidden>
+        <header class="view-header">
           <div>
-            <h2>Document Ingestion & Chunking</h2>
-            <p class="text-muted">Chunk text with sliding-window overlap, generate 3,072-D embeddings, and persist to ChromaDB.</p>
+            <h1 id="stream-heading">Live Token Stream (SSE)</h1>
+            <p class="view-subtitle">Observe real-time token generation streamed via Python generators over HTTP.</p>
           </div>
-          <button id="load-sample-doc-btn" class="btn btn-secondary btn-sm">Load Sample Python Guide</button>
-        </div>
+        </header>
 
-        <form id="ingest-form" class="ingest-form">
-          <div class="form-group">
-            <label for="doc-title">Document Title / Source Identifier</label>
-            <input type="text" id="doc-title" placeholder="e.g. fastapi_architecture_notes" required>
-          </div>
-
-          <div class="form-row">
-            <div class="form-group flex-1">
-              <label for="chunk-size">Chunk Size: <strong id="chunk-size-val">250</strong> characters</label>
-              <input type="range" id="chunk-size" min="100" max="1000" step="50" value="250">
-            </div>
-            <div class="form-group flex-1">
-              <label for="chunk-overlap">Chunk Overlap: <strong id="chunk-overlap-val">40</strong> characters</label>
-              <input type="range" id="chunk-overlap" min="0" max="200" step="10" value="40">
-            </div>
-          </div>
-
-          <div class="form-group">
-            <label for="doc-content">Document Text Content</label>
-            <textarea id="doc-content" rows="8" placeholder="Paste your markdown notes, technical docs, or policy text here..." required></textarea>
-          </div>
-
-          <div class="form-actions">
-            <button type="submit" id="ingest-submit-btn" class="btn btn-primary">
-              <span>Chunk & Index to Vector DB</span>
-              <span class="btn-spinner hidden"></span>
-            </button>
-            <div id="ingest-feedback" class="feedback-badge hidden"></div>
-          </div>
-        </form>
-      </section>
-
-      <!-- Tab 4: Live Token Stream Sandbox -->
-      <section id="stream-sandbox" class="tab-pane">
-        <div class="pane-header">
-          <div>
-            <h2>Server-Sent Events (SSE) Stream Sandbox</h2>
-            <p class="text-muted">Inspect how Python generators and FastAPI push tokens to the browser in real time.</p>
-          </div>
-        </div>
-
-        <form id="stream-form" class="stream-form">
-          <div class="form-row">
-            <div class="form-group flex-1">
+        <form id="stream-form" class="stream-controls-card">
+          <div class="form-grid-search">
+            <div class="field">
               <label for="stream-prompt">Prompt</label>
-              <input type="text" id="stream-prompt" value="Write a concise guide on how vector embeddings work under the hood." required>
+              <input
+                type="text"
+                id="stream-prompt"
+                name="prompt"
+                value="Explain in 3 concise bullet points how vector embeddings enable semantic search."
+                required
+              >
             </div>
-            <div class="form-group w-140">
+            <div class="field field-compact">
               <label for="stream-temp">Temperature: <strong id="stream-temp-val">0.4</strong></label>
-              <input type="range" id="stream-temp" min="0.0" max="1.5" step="0.1" value="0.4">
+              <input type="range" id="stream-temp" name="temperature" min="0.0" max="1.5" step="0.1" value="0.4">
             </div>
-            <div class="form-group align-end">
+            <div class="field-action">
               <button type="submit" id="stream-submit-btn" class="btn btn-primary">
                 <span>Start Stream</span>
-                <span class="btn-spinner hidden"></span>
+                <span class="spinner hidden" aria-hidden="true"></span>
               </button>
             </div>
           </div>
         </form>
 
-        <div class="stream-display-card">
-          <div class="stream-card-header">
-            <span>Live Output Stream</span>
-            <span id="stream-token-count" class="badge">Tokens: 0</span>
+        <div class="terminal-card">
+          <div class="terminal-header">
+            <div class="terminal-meta">
+              <span class="terminal-dot" id="stream-live-dot" aria-hidden="true"></span>
+              <span>SSE Stream Output</span>
+            </div>
+            <div class="terminal-actions">
+              <span id="stream-latency" class="meta-pill">0.0s</span>
+              <span id="stream-token-count" class="meta-pill">0 chunks</span>
+              <button type="button" id="copy-stream-btn" class="btn btn-ghost btn-xs">Copy</button>
+            </div>
           </div>
-          <div id="stream-output" class="stream-output-box">Press "Start Stream" to witness real-time token delivery via Server-Sent Events (SSE)...</div>
+          <pre id="stream-output" class="terminal-body scroller">Click "Start Stream" to watch tokens arrive in real time via Server-Sent Events...</pre>
         </div>
       </section>
 
-      <!-- Tab 5: User Manual & Interactive Guide (All English) -->
-      <section id="user-manual" class="tab-pane">
-        <div class="pane-header">
+      <!-- View 5: User Manual & Guide -->
+      <section id="user-manual" class="view-pane" aria-labelledby="manual-heading" hidden>
+        <header class="view-header">
           <div>
-            <h2>📖 User Manual & How to Use</h2>
-            <p class="text-muted">Welcome to DocuSense! Follow this interactive step-by-step guide to explore all platform features.</p>
+            <h1 id="manual-heading">User Manual &amp; Architecture Guide</h1>
+            <p class="view-subtitle">Step-by-step walkthrough of how DocuSense works under the hood.</p>
           </div>
-        </div>
+        </header>
 
-        <div class="manual-container">
-          <!-- Quick Flow Card -->
-          <div class="manual-flow-card">
-            <h3 class="manual-section-title">⚡ 3-Minute Quick Start Workflow</h3>
-            <div class="flow-steps-grid">
-              <div class="flow-step-item">
-                <div class="step-badge">Step 1</div>
-                <h4>📥 Ingest Knowledge</h4>
-                <p>Paste any technical notes, documentation, or policy text to chunk and index into local ChromaDB.</p>
-                <button class="manual-action-btn" data-action="quick-ingest">⚡ Go to Ingestion Tab</button>
+        <div class="manual-scroll scroller">
+          <div class="quickstart-banner">
+            <div class="quickstart-header">
+              <h2>3-Minute Quick Start</h2>
+              <p>Follow these three steps to test the complete RAG pipeline end-to-end.</p>
+            </div>
+            <div class="steps-grid">
+              <div class="step-card">
+                <span class="step-num">Step 01</span>
+                <h3>Ingest Knowledge</h3>
+                <p>Load the sample Python guide or paste your own notes to split into chunks and generate 3,072-D vectors.</p>
+                <button type="button" class="btn btn-secondary btn-sm manual-jump-btn" data-action="quick-ingest">Open &amp; Load Sample →</button>
               </div>
-
-              <div class="flow-step-item">
-                <div class="step-badge">Step 2</div>
-                <h4>🤖 Ask Grounded Questions</h4>
-                <p>Ask questions strictly grounded in your stored documents. AI cites exact source chunk references.</p>
-                <button class="manual-action-btn" data-action="quick-chat">⚡ Go to RAG Assistant</button>
+              <div class="step-card">
+                <span class="step-num">Step 02</span>
+                <h3>Ask Grounded Questions</h3>
+                <p>Chat with your indexed documents. Structured JSON mode verifies confidence and cites exact chunk IDs.</p>
+                <button type="button" class="btn btn-secondary btn-sm manual-jump-btn" data-action="quick-chat">Open RAG Assistant →</button>
               </div>
-
-              <div class="flow-step-item">
-                <div class="step-badge">Step 3</div>
-                <h4>🔍 Semantic Vector Search</h4>
-                <p>Discover how 3,072-D cosine similarity matches meanings without requiring exact keyword matches.</p>
-                <button class="manual-action-btn" data-action="quick-search">⚡ Go to Search</button>
+              <div class="step-card">
+                <span class="step-num">Step 03</span>
+                <h3>Explore Vector Search</h3>
+                <p>Search with natural concepts rather than exact keywords and inspect cosine similarity scores.</p>
+                <button type="button" class="btn btn-secondary btn-sm manual-jump-btn" data-action="quick-search">Open Vector Search →</button>
               </div>
             </div>
           </div>
 
-          <!-- Feature Breakdown Cards -->
-          <div class="manual-details-grid">
-            <!-- Card 1 -->
-            <div class="manual-card">
-              <div class="manual-card-header">
-                <span class="manual-icon">📥</span>
-                <div>
-                  <h4>1. Document Ingestion & Chunking</h4>
-                  <span class="manual-badge">Knowledge Base</span>
-                </div>
+          <div class="guide-grid">
+            <article class="guide-card">
+              <h3>1. Document Ingestion &amp; Chunking</h3>
+              <p>Large documents exceed optimal prompt sizes and dilute embedding meaning. The sliding-window chunker splits text into focused segments while keeping overlapping boundary context.</p>
+              <div class="guide-note">
+                <strong>Endpoint:</strong> <code>POST /api/documents/ingest</code>
               </div>
-              <div class="manual-card-body">
-                <p><strong>How to use:</strong></p>
-                <ol>
-                  <li>Navigate to the <strong>Document Ingestion</strong> tab.</li>
-                  <li>Paste your documentation, lecture notes, or guidelines (or click <code>Load Sample Python Guide</code>).</li>
-                  <li>Adjust <code>Chunk Size</code> and <code>Overlap</code> sliders, then click <strong>Chunk & Index to Vector DB</strong>.</li>
-                </ol>
-                <div class="pro-tip">
-                  💡 <strong>Under the Hood:</strong> Text is split into overlapping chunks, passed to Google's embedding model to generate 3,072-dimensional vectors, and indexed in local ChromaDB.
-                </div>
-              </div>
-            </div>
+            </article>
 
-            <!-- Card 2 -->
-            <div class="manual-card">
-              <div class="manual-card-header">
-                <span class="manual-icon">🤖</span>
-                <div>
-                  <h4>2. Grounded RAG Assistant (Q&A)</h4>
-                  <span class="manual-badge">Anti-Hallucination</span>
-                </div>
+            <article class="guide-card">
+              <h3>2. Grounded RAG &amp; Guardrails</h3>
+              <p>Retrieved chunks are injected into a strict system prompt at low temperature (<code>0.1</code>). If an answer isn't present in the context, the model refuses to hallucinate.</p>
+              <div class="guide-note">
+                <strong>Endpoint:</strong> <code>POST /api/rag/ask-structured</code>
               </div>
-              <div class="manual-card-body">
-                <p><strong>How to use:</strong></p>
-                <ol>
-                  <li>Navigate to the <strong>Grounded RAG Assistant</strong> tab.</li>
-                  <li>Type any question related to your ingested documents into the chat bar and click <strong>Send</strong>.</li>
-                  <li><strong>Structured JSON Mode:</strong> When active, the model returns validated typed JSON with confidence ratings (High / Medium) and cited chunk references (e.g. <code>Ref: chunk_1</code>).</li>
-                </ol>
-                <div class="pro-tip">
-                  💡 <strong>Anti-Hallucination Guardrail Test:</strong> Ask an out-of-domain question (e.g. <em>"How to make a chocolate cake?"</em>). The model respects its prompt bounds and refuses to invent an answer!
-                </div>
-              </div>
-            </div>
+            </article>
 
-            <!-- Card 3 -->
-            <div class="manual-card">
-              <div class="manual-card-header">
-                <span class="manual-icon">🔍</span>
-                <div>
-                  <h4>3. Semantic Vector Search Explorer</h4>
-                  <span class="manual-badge">Cosine Similarity</span>
-                </div>
+            <article class="guide-card">
+              <h3>3. Semantic Vector Search</h3>
+              <p>Queries are converted into 3,072-dimensional vectors via <code>gemini-embedding-001</code> and matched against ChromaDB's HNSW cosine index in milliseconds.</p>
+              <div class="guide-note">
+                <strong>Endpoint:</strong> <code>POST /api/documents/search</code>
               </div>
-              <div class="manual-card-body">
-                <p><strong>How to use:</strong></p>
-                <ol>
-                  <li>Navigate to the <strong>Semantic Vector Search</strong> tab.</li>
-                  <li>Search for concepts using natural language (e.g. <em>"Where can I store representations for machine learning?"</em>).</li>
-                  <li>ChromaDB returns matching chunks ranked by cosine distance, even with zero literal keyword overlap.</li>
-                </ol>
-                <div class="pro-tip">
-                  💡 <strong>Cosine Similarity Meter:</strong> The progress bar shows the exact geometric angle similarity score between your query vector and stored document vectors.
-                </div>
-              </div>
-            </div>
+            </article>
 
-            <!-- Card 4 -->
-            <div class="manual-card">
-              <div class="manual-card-header">
-                <span class="manual-icon">⚡</span>
-                <div>
-                  <h4>4. Live Token Stream Sandbox</h4>
-                  <span class="manual-badge">SSE Protocol</span>
-                </div>
+            <article class="guide-card">
+              <h3>4. Real-Time SSE Streaming</h3>
+              <p>Instead of waiting for an entire paragraph to finish generating, Python generators <code>yield</code> each token chunk immediately over <code>text/event-stream</code>.</p>
+              <div class="guide-note">
+                <strong>Endpoint:</strong> <code>POST /api/generate-stream</code>
               </div>
-              <div class="manual-card-body">
-                <p><strong>How to use:</strong></p>
-                <ol>
-                  <li>Navigate to the <strong>Live Token Stream</strong> tab.</li>
-                  <li>Enter a prompt and click <strong>Start Stream</strong>.</li>
-                  <li>Witness how Python generators push individual tokens over HTTP using Server-Sent Events (SSE) without blocking the thread.</li>
-                </ol>
-                <div class="pro-tip">
-                  💡 <strong>Live Token Counter:</strong> Tracks arriving tokens in real time, delivering a typewriter experience identical to ChatGPT and Claude.
-                </div>
-              </div>
-            </div>
+            </article>
           </div>
         </div>
       </section>
     </main>
   </div>
 
-  <script src="/static/app.js?v=2.0"></script>
+  <script src="/static/app.js?v=3.0"></script>
 </body>
 </html>

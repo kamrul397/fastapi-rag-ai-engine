@@ -1,95 +1,99 @@
-// DocuSense AI Studio Client Logic
-
-// Global tab switcher accessible anywhere
-function docuSenseSwitchTab(tabId) {
-  const navTabs = document.querySelectorAll('.nav-tab');
-  const tabPanes = document.querySelectorAll('.tab-pane');
-
-  navTabs.forEach(t => t.classList.remove('active'));
-  tabPanes.forEach(p => p.classList.remove('active'));
-
-  const tabBtn = document.querySelector(`.nav-tab[data-tab="${tabId}"]`);
-  const pane = document.getElementById(tabId);
-  if (tabBtn && pane) {
-    tabBtn.classList.add('active');
-    pane.classList.add('active');
-  }
-}
-window.docuSenseSwitchTab = docuSenseSwitchTab;
-
+// DocuSense AI Studio Client Application
 document.addEventListener('DOMContentLoaded', () => {
-  // 1. Check Backend Health
-  const statusIndicator = document.querySelector('.status-indicator');
+  const statusDot = document.getElementById('status-dot');
   const backendStatusText = document.getElementById('backend-status');
 
+  // 1. Backend Health Check
   async function checkHealth() {
     try {
       const res = await fetch('/');
       if (res.ok) {
-        statusIndicator.classList.add('online');
-        backendStatusText.textContent = 'Backend Online (Gemini & ChromaDB Ready)';
+        statusDot.classList.add('online');
+        statusDot.classList.remove('offline');
+        backendStatusText.textContent = 'API Online';
+      } else {
+        throw new Error('Non-OK response');
       }
     } catch {
-      statusIndicator.classList.remove('online');
-      backendStatusText.textContent = 'Backend Disconnected';
+      statusDot.classList.remove('online');
+      statusDot.classList.add('offline');
+      backendStatusText.textContent = 'API Disconnected';
     }
   }
   checkHealth();
 
-  // 2. Tab Navigation
-  const navTabs = document.querySelectorAll('.nav-tab');
+  // 2. Sidebar View Navigation
+  const navItems = document.querySelectorAll('.nav-item');
+  const viewPanes = document.querySelectorAll('.view-pane');
 
-  navTabs.forEach(tab => {
-    tab.addEventListener('click', () => {
-      const targetId = tab.dataset.tab;
-      docuSenseSwitchTab(targetId);
-    });
-  });
-
-  // 3. User Manual Handlers
-  const openGuideBtn = document.getElementById('open-guide-btn');
-  openGuideBtn?.addEventListener('click', (e) => {
-    e.preventDefault();
-    docuSenseSwitchTab('user-manual');
-  });
-
-  document.querySelectorAll('.manual-action-btn').forEach(btn => {
-    btn.addEventListener('click', () => {
-      const action = btn.dataset.action;
-      if (action === 'quick-ingest') {
-        docuSenseSwitchTab('document-ingest');
-        loadSampleDocBtn?.click();
-      } else if (action === 'quick-chat') {
-        docuSenseSwitchTab('rag-chat');
-        document.getElementById('rag-input')?.focus();
-      } else if (action === 'quick-search') {
-        docuSenseSwitchTab('semantic-search');
-        document.getElementById('search-query')?.focus();
+  function switchView(viewId) {
+    navItems.forEach(item => {
+      const isTarget = item.dataset.view === viewId;
+      item.classList.toggle('active', isTarget);
+      if (isTarget) {
+        item.setAttribute('aria-current', 'page');
+        item.scrollIntoView({ block: 'nearest', inline: 'nearest' });
+      } else {
+        item.removeAttribute('aria-current');
       }
     });
+
+    viewPanes.forEach(pane => {
+      const isTarget = pane.id === viewId;
+      pane.classList.toggle('active', isTarget);
+      pane.hidden = !isTarget;
+    });
+  }
+
+  navItems.forEach(item => {
+    item.addEventListener('click', () => switchView(item.dataset.view));
   });
 
-  // 4. Range Slider Value Sync
-  const rangeSync = [
-    { input: 'search-top-k', val: 'top-k-val' },
-    { input: 'chunk-size', val: 'chunk-size-val' },
-    { input: 'chunk-overlap', val: 'chunk-overlap-val' },
-    { input: 'stream-temp', val: 'stream-temp-val' },
+  // 3. Range Slider Sync
+  const rangeBindings = [
+    { inputId: 'search-top-k', labelId: 'top-k-val' },
+    { inputId: 'chunk-size', labelId: 'chunk-size-val' },
+    { inputId: 'chunk-overlap', labelId: 'chunk-overlap-val' },
+    { inputId: 'stream-temp', labelId: 'stream-temp-val' },
   ];
-  rangeSync.forEach(({ input, val }) => {
-    const el = document.getElementById(input);
-    const label = document.getElementById(val);
-    if (el && label) {
-      el.addEventListener('input', () => { label.textContent = el.value; });
+
+  rangeBindings.forEach(({ inputId, labelId }) => {
+    const input = document.getElementById(inputId);
+    const label = document.getElementById(labelId);
+    if (input && label) {
+      input.addEventListener('input', () => {
+        label.textContent = input.value;
+        if (inputId === 'chunk-size' || inputId === 'chunk-overlap') {
+          updateDocStats();
+        }
+      });
     }
   });
 
-  // 5. Sample Document Preset Loader
+  // 4. Document Ingestion + Live Chunk Estimation + File Import
   const loadSampleDocBtn = document.getElementById('load-sample-doc-btn');
+  const fileImportInput = document.getElementById('file-import-input');
   const docTitleInput = document.getElementById('doc-title');
   const docContentInput = document.getElementById('doc-content');
+  const docStatsLabel = document.getElementById('doc-stats');
+  const chunkSizeInput = document.getElementById('chunk-size');
+  const chunkOverlapInput = document.getElementById('chunk-overlap');
+  const ingestForm = document.getElementById('ingest-form');
+  const ingestSubmitBtn = document.getElementById('ingest-submit-btn');
+  const ingestFeedback = document.getElementById('ingest-feedback');
 
-  loadSampleDocBtn?.addEventListener('click', () => {
+  function updateDocStats() {
+    const len = docContentInput.value.trim().length;
+    const size = parseInt(chunkSizeInput.value, 10) || 250;
+    const overlap = parseInt(chunkOverlapInput.value, 10) || 0;
+    const step = Math.max(1, size - Math.min(overlap, size - 1));
+    const estChunks = len === 0 ? 0 : len <= size ? 1 : Math.ceil((len - overlap) / step);
+    docStatsLabel.textContent = `${len.toLocaleString()} chars • ~${estChunks} chunk${estChunks === 1 ? '' : 's'}`;
+  }
+
+  docContentInput?.addEventListener('input', updateDocStats);
+
+  function populateSampleGuide() {
     docTitleInput.value = 'python_ecosystem_master_guide';
     docContentInput.value = `FastAPI is a modern, high-performance web framework for building APIs with Python based on standard Python type hints. It is on par with NodeJS and Go in terms of speed, and it generates automatic Swagger UI documentation at /docs.
 
@@ -98,17 +102,28 @@ ChromaDB is an open-source AI-native embedding vector database designed to store
 Meanwhile, Django is a full-stack batteries-included web framework that includes a built-in ORM, admin panel, and session authentication system out of the box.
 
 In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrieving factual context from a vector database and injecting it into the LLM prompt to prevent hallucinations and provide source citations.`;
-  });
+    updateDocStats();
+  }
 
-  // 6. Document Ingestion Form
-  const ingestForm = document.getElementById('ingest-form');
-  const ingestSubmitBtn = document.getElementById('ingest-submit-btn');
-  const ingestFeedback = document.getElementById('ingest-feedback');
+  loadSampleDocBtn?.addEventListener('click', populateSampleGuide);
+
+  fileImportInput?.addEventListener('change', (e) => {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      docTitleInput.value = file.name.replace(/\.[^.]+$/, '');
+      docContentInput.value = String(reader.result || '');
+      updateDocStats();
+    };
+    reader.readAsText(file);
+    fileImportInput.value = '';
+  });
 
   ingestForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
-    const btnSpinner = ingestSubmitBtn.querySelector('.btn-spinner');
-    btnSpinner.classList.remove('hidden');
+    const spinner = ingestSubmitBtn.querySelector('.spinner');
+    spinner.classList.remove('hidden');
     ingestSubmitBtn.disabled = true;
     ingestFeedback.classList.add('hidden');
 
@@ -116,31 +131,41 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
       const payload = {
         title: docTitleInput.value.trim(),
         content: docContentInput.value.trim(),
-        chunk_size: parseInt(document.getElementById('chunk-size').value, 10),
-        chunk_overlap: parseInt(document.getElementById('chunk-overlap').value, 10),
+        chunk_size: parseInt(chunkSizeInput.value, 10),
+        chunk_overlap: parseInt(chunkOverlapInput.value, 10),
       };
 
       const res = await fetch('/api/documents/ingest', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify(payload)
+        body: JSON.stringify(payload),
       });
 
       const data = await res.json();
       if (!res.ok) throw new Error(data.detail || 'Failed to ingest document');
 
-      ingestFeedback.className = 'feedback-badge feedback-success';
-      ingestFeedback.textContent = `✅ Successfully ingested "${data.document_title}"! Generated ${data.chunks_created} vector chunks in ChromaDB.`;
+      ingestFeedback.className = 'status-banner success';
+      ingestFeedback.innerHTML = `
+        <span>Indexed <strong>"${escapeHtml(data.document_title)}"</strong> into ${data.chunks_created} vector chunk(s).</span>
+        <button type="button" class="btn btn-secondary btn-xs" id="jump-to-rag-btn">Ask in RAG Chat →</button>
+      `;
       ingestFeedback.classList.remove('hidden');
+
+      document.getElementById('jump-to-rag-btn')?.addEventListener('click', () => {
+        switchView('rag-chat');
+        document.getElementById('rag-input')?.focus();
+      });
     } catch (err) {
-      alert(`Ingestion Error: ${err.message}`);
+      ingestFeedback.className = 'status-banner error';
+      ingestFeedback.textContent = `Ingestion Error: ${err.message}`;
+      ingestFeedback.classList.remove('hidden');
     } finally {
-      btnSpinner.classList.add('hidden');
+      spinner.classList.add('hidden');
       ingestSubmitBtn.disabled = false;
     }
   });
 
-  // 7. Semantic Vector Search Form
+  // 5. Semantic Vector Search
   const searchForm = document.getElementById('search-form');
   const searchSubmitBtn = document.getElementById('search-submit-btn');
   const searchResultsContainer = document.getElementById('search-results-container');
@@ -149,16 +174,17 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     e.preventDefault();
     const query = document.getElementById('search-query').value.trim();
     const top_k = parseInt(document.getElementById('search-top-k').value, 10);
+    if (!query) return;
 
-    const btnSpinner = searchSubmitBtn.querySelector('.btn-spinner');
-    btnSpinner.classList.remove('hidden');
+    const spinner = searchSubmitBtn.querySelector('.spinner');
+    spinner.classList.remove('hidden');
     searchSubmitBtn.disabled = true;
 
     try {
       const res = await fetch('/api/documents/search', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ query, top_k })
+        body: JSON.stringify({ query, top_k }),
       });
 
       const data = await res.json();
@@ -166,63 +192,84 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
 
       if (!data.results || data.results.length === 0) {
         searchResultsContainer.innerHTML = `
-          <div class="empty-state">
-            <span class="empty-icon">📭</span>
-            <p>No matching vectors found. Try ingesting some documents first!</p>
+          <div class="empty-card">
+            <h2>No Matching Vectors Found</h2>
+            <p>Your local ChromaDB store is empty or no chunks matched. Try ingesting a document first.</p>
           </div>
         `;
         return;
       }
 
-      searchResultsContainer.innerHTML = data.results.map((r, i) => {
-        const percent = Math.max(0, Math.min(100, Math.round(r.similarity_score * 100)));
+      searchResultsContainer.innerHTML = data.results.map((item, idx) => {
+        const pct = Math.max(0, Math.min(100, Math.round(item.similarity_score * 100)));
         return `
-          <div class="search-result-card">
-            <div class="result-card-header">
-              <span class="result-source">#${i + 1} • ${r.metadata?.source || 'Document'} <span class="chunk-chip">${r.id}</span></span>
-              <div class="similarity-bar-container">
-                <span>${(r.similarity_score).toFixed(3)} (${percent}%)</span>
-                <div class="similarity-bar">
-                  <div class="similarity-fill" style="width: ${percent}%;"></div>
+          <article class="result-card">
+            <div class="result-top">
+              <div class="result-title">
+                <span class="rank-badge">#${idx + 1}</span>
+                <span>${escapeHtml(item.metadata?.source || 'Document')}</span>
+                <span class="chunk-pill">${escapeHtml(item.id)}</span>
+              </div>
+              <div class="score-meter">
+                <span>${item.similarity_score.toFixed(4)} (${pct}%)</span>
+                <div class="meter-track" aria-hidden="true">
+                  <div class="meter-fill" style="width: ${pct}%;"></div>
                 </div>
               </div>
             </div>
-            <p class="result-card-content">${escapeHtml(r.content)}</p>
-          </div>
+            <p class="result-body">${escapeHtml(item.content)}</p>
+          </article>
         `;
       }).join('');
     } catch (err) {
-      alert(`Search Error: ${err.message}`);
+      searchResultsContainer.innerHTML = `
+        <div class="status-banner error">Search Error: ${escapeHtml(err.message)}</div>
+      `;
     } finally {
-      btnSpinner.classList.add('hidden');
+      spinner.classList.add('hidden');
       searchSubmitBtn.disabled = false;
     }
   });
 
-  // 8. Grounded RAG Q&A Assistant
+  // 6. Grounded RAG Assistant
   const ragForm = document.getElementById('rag-form');
   const ragInput = document.getElementById('rag-input');
   const ragSubmitBtn = document.getElementById('rag-submit-btn');
+  const ragTopKSelect = document.getElementById('rag-top-k');
   const chatMessages = document.getElementById('chat-messages');
   const structuredToggle = document.getElementById('rag-structured-toggle');
   const clearChatBtn = document.getElementById('clear-chat-btn');
 
   clearChatBtn?.addEventListener('click', () => {
     chatMessages.innerHTML = `
-      <div class="message assistant-message">
-        <div class="message-avatar">🤖</div>
-        <div class="message-body">
-          <p>Chat cleared! Ready for new questions based on your ChromaDB knowledge base.</p>
+      <article class="msg msg-assistant">
+        <div class="msg-avatar" aria-hidden="true">AI</div>
+        <div class="msg-content">
+          <p>Conversation cleared. Ready for new grounded questions from your ChromaDB knowledge base.</p>
+          <div class="prompt-chips">
+            <span class="chips-label">Try asking:</span>
+            <button type="button" class="chip-btn" data-query="What is ChromaDB and what is it designed for?">What is ChromaDB?</button>
+            <button type="button" class="chip-btn" data-query="What is Django and what does it include?">What is Django?</button>
+            <button type="button" class="chip-btn" data-query="How can I bake a chocolate cake?">Chocolate cake? (Guardrail test)</button>
+          </div>
         </div>
-      </div>
+      </article>
     `;
   });
 
-  // Sample Query Pills
-  document.addEventListener('click', (e) => {
-    if (e.target.classList.contains('sample-pill')) {
-      ragInput.value = e.target.dataset.query;
-      ragForm.dispatchEvent(new Event('submit'));
+  // IME-safe Enter check
+  ragInput?.addEventListener('keydown', (e) => {
+    if (e.key === 'Enter' && e.isComposing) {
+      e.preventDefault();
+    }
+  });
+
+  // Sample Query Chips
+  chatMessages?.addEventListener('click', (e) => {
+    const chip = e.target.closest('.chip-btn');
+    if (chip) {
+      ragInput.value = chip.dataset.query || '';
+      ragForm.requestSubmit();
     }
   });
 
@@ -231,136 +278,193 @@ In AI engineering, Retrieval-Augmented Generation (RAG) is the pattern of retrie
     const question = ragInput.value.trim();
     if (!question) return;
 
-    appendMessage('user', escapeHtml(question));
+    appendMessage('user', `<p class="msg-text">${escapeHtml(question)}</p>`);
     ragInput.value = '';
 
-    const btnSpinner = ragSubmitBtn.querySelector('.btn-spinner');
-    btnSpinner.classList.remove('hidden');
+    const spinner = ragSubmitBtn.querySelector('.spinner');
+    spinner.classList.remove('hidden');
     ragSubmitBtn.disabled = true;
 
-    const loadingId = 'loading-' + Date.now();
-    appendMessage('assistant', '<span class="text-muted">Searching ChromaDB and consulting Gemini model...</span>', loadingId);
+    const loadingId = `loading-${Date.now()}`;
+    appendMessage('assistant', '<span class="stat-muted">Retrieving vectors from ChromaDB &amp; generating answer...</span>', loadingId);
 
     try {
       const isStructured = structuredToggle.checked;
+      const topK = parseInt(ragTopKSelect.value, 10) || 3;
       const endpoint = isStructured ? '/api/rag/ask-structured' : '/api/rag/ask';
 
       const res = await fetch(endpoint, {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ question, top_k: 3, temperature: 0.1 })
+        body: JSON.stringify({ question, top_k: topK, temperature: 0.1 }),
       });
 
       const data = await res.json();
-      if (!res.ok) throw new Error(data.detail || 'Failed to get answer');
+      if (!res.ok) throw new Error(data.detail || 'Failed to generate answer');
 
-      const loadingMsg = document.getElementById(loadingId);
-      if (loadingMsg) loadingMsg.remove();
+      document.getElementById(loadingId)?.remove();
 
       if (isStructured && data.data) {
         const { answer, found_in_context, confidence, cited_chunk_ids } = data.data;
-        const confidenceClass = `badge-confidence-${confidence || 'medium'}`;
-        
-        let metaHtml = `
-          <div class="meta-row">
-            <span class="badge ${confidenceClass}">Confidence: ${confidence}</span>
-            <span class="badge ${found_in_context ? 'badge-confidence-high' : 'badge-confidence-low'}">
-              ${found_in_context ? 'Grounded in Context' : 'Missing from Docs'}
-            </span>
-            ${(cited_chunk_ids || []).map(id => `<span class="chunk-chip">Ref: ${id}</span>`).join(' ')}
-          </div>
-        `;
+        const confLevel = ['high', 'medium', 'low'].includes(confidence) ? confidence : 'medium';
+        const retrievedSources = data.retrieved_sources || [];
 
-        appendMessage('assistant', `<p>${escapeHtml(answer)}</p>${metaHtml}`);
+        const citationsHtml = (cited_chunk_ids || [])
+          .map(id => `<span class="chunk-pill">Ref: ${escapeHtml(id)}</span>`)
+          .join('');
+
+        const sourcesListHtml = retrievedSources.length
+          ? `<details class="sources-disclosure">
+              <summary>Retrieved Chunks (${retrievedSources.length})</summary>
+              <div class="sources-list">
+                ${retrievedSources.map(s => `
+                  <div class="source-row">
+                    <span>${escapeHtml(s.id)} (${escapeHtml(s.source)})</span>
+                    <span>${(s.similarity_score * 100).toFixed(1)}% match</span>
+                  </div>
+                `).join('')}
+              </div>
+            </details>`
+          : '';
+
+        const html = `
+          <p class="msg-text">${escapeHtml(answer)}</p>
+          <div class="msg-meta">
+            <span class="status-pill pill-${confLevel}">Confidence: ${escapeHtml(confLevel)}</span>
+            <span class="status-pill ${found_in_context ? 'pill-high' : 'pill-low'}">
+              ${found_in_context ? '✓ Grounded in Context' : '✕ Not in Docs'}
+            </span>
+            ${citationsHtml}
+          </div>
+          ${sourcesListHtml}
+        `;
+        appendMessage('assistant', html);
       } else {
-        appendMessage('assistant', `<p>${escapeHtml(data.answer)}</p>`);
+        appendMessage('assistant', `<p class="msg-text">${escapeHtml(data.answer)}</p>`);
       }
     } catch (err) {
-      const loadingMsg = document.getElementById(loadingId);
-      if (loadingMsg) loadingMsg.remove();
-      appendMessage('assistant', `<p style="color: var(--danger);">Error: ${escapeHtml(err.message)}</p>`);
+      document.getElementById(loadingId)?.remove();
+      appendMessage('assistant', `<div class="status-banner error">${escapeHtml(err.message)}</div>`);
     } finally {
-      btnSpinner.classList.add('hidden');
+      spinner.classList.add('hidden');
       ragSubmitBtn.disabled = false;
     }
   });
 
   function appendMessage(role, htmlContent, id = null) {
-    const msgDiv = document.createElement('div');
-    msgDiv.className = `message ${role}-message`;
-    if (id) msgDiv.id = id;
+    const article = document.createElement('article');
+    article.className = `msg msg-${role}`;
+    if (id) article.id = id;
 
-    const avatar = role === 'assistant' ? '🤖' : '👤';
-    msgDiv.innerHTML = `
-      <div class="message-avatar">${avatar}</div>
-      <div class="message-body">${htmlContent}</div>
+    article.innerHTML = `
+      <div class="msg-avatar" aria-hidden="true">${role === 'assistant' ? 'AI' : 'YOU'}</div>
+      <div class="msg-content">${htmlContent}</div>
     `;
-    chatMessages.appendChild(msgDiv);
+    chatMessages.appendChild(article);
     chatMessages.scrollTop = chatMessages.scrollHeight;
   }
 
-  // 9. Server-Sent Events (SSE) Live Token Streaming Sandbox
+  // 7. Live Token Stream (SSE)
   const streamForm = document.getElementById('stream-form');
   const streamSubmitBtn = document.getElementById('stream-submit-btn');
   const streamOutput = document.getElementById('stream-output');
   const tokenCountBadge = document.getElementById('stream-token-count');
+  const streamLatencyBadge = document.getElementById('stream-latency');
+  const streamLiveDot = document.getElementById('stream-live-dot');
+  const copyStreamBtn = document.getElementById('copy-stream-btn');
+
+  copyStreamBtn?.addEventListener('click', async () => {
+    const text = streamOutput.textContent || '';
+    if (!text) return;
+    try {
+      await navigator.clipboard.writeText(text);
+      const orig = copyStreamBtn.textContent;
+      copyStreamBtn.textContent = 'Copied!';
+      setTimeout(() => { copyStreamBtn.textContent = orig; }, 1500);
+    } catch {
+      // Ignore clipboard failures
+    }
+  });
 
   streamForm?.addEventListener('submit', async (e) => {
     e.preventDefault();
     const prompt = document.getElementById('stream-prompt').value.trim();
     const temperature = parseFloat(document.getElementById('stream-temp').value);
+    if (!prompt) return;
 
-    const btnSpinner = streamSubmitBtn.querySelector('.btn-spinner');
-    btnSpinner.classList.remove('hidden');
+    const spinner = streamSubmitBtn.querySelector('.spinner');
+    spinner.classList.remove('hidden');
     streamSubmitBtn.disabled = true;
+    streamLiveDot.classList.add('streaming');
 
     streamOutput.textContent = '';
-    tokenCountBadge.textContent = 'Streaming...';
+    tokenCountBadge.textContent = '0 chunks';
+    const startTime = performance.now();
+    let timerId = setInterval(() => {
+      streamLatencyBadge.textContent = `${((performance.now() - startTime) / 1000).toFixed(1)}s`;
+    }, 100);
 
     try {
       const res = await fetch('/api/generate-stream', {
         method: 'POST',
         headers: { 'Content-Type': 'application/json' },
-        body: JSON.stringify({ prompt, temperature })
+        body: JSON.stringify({ prompt, temperature }),
       });
 
       if (!res.ok) {
         const errData = await res.json();
-        throw new Error(errData.detail || 'Streaming connection failed');
+        throw new Error(errData.detail || 'Streaming failed');
       }
 
       const reader = res.body.getReader();
       const decoder = new TextDecoder('utf-8');
-      let accumulatedTokens = 0;
+      let chunkCount = 0;
 
       while (true) {
         const { value, done } = await reader.read();
         if (done) break;
 
-        const chunkText = decoder.decode(value, { stream: true });
-        const lines = chunkText.split('\n');
-
-        for (const line of lines) {
+        const text = decoder.decode(value, { stream: true });
+        for (const line of text.split('\n')) {
           if (line.startsWith('data: ')) {
-            const rawData = line.slice(6);
-            streamOutput.textContent += rawData;
-            accumulatedTokens++;
-            tokenCountBadge.textContent = `Tokens received: ~${accumulatedTokens}`;
+            streamOutput.textContent += line.slice(6);
+            chunkCount++;
+            tokenCountBadge.textContent = `${chunkCount} chunks`;
+            streamOutput.scrollTop = streamOutput.scrollHeight;
           }
         }
       }
-      tokenCountBadge.textContent = `Finished (~${accumulatedTokens} tokens)`;
     } catch (err) {
       streamOutput.textContent = `Streaming Error: ${err.message}`;
     } finally {
-      btnSpinner.classList.add('hidden');
+      clearInterval(timerId);
+      streamLatencyBadge.textContent = `${((performance.now() - startTime) / 1000).toFixed(2)}s`;
+      streamLiveDot.classList.remove('streaming');
+      spinner.classList.add('hidden');
       streamSubmitBtn.disabled = false;
     }
   });
 
+  // 8. User Manual Jump Buttons
+  document.querySelectorAll('.manual-jump-btn').forEach(btn => {
+    btn.addEventListener('click', () => {
+      const action = btn.dataset.action;
+      if (action === 'quick-ingest') {
+        switchView('document-ingest');
+        populateSampleGuide();
+      } else if (action === 'quick-chat') {
+        switchView('rag-chat');
+        ragInput?.focus();
+      } else if (action === 'quick-search') {
+        switchView('semantic-search');
+        document.getElementById('search-query')?.focus();
+      }
+    });
+  });
+
   function escapeHtml(str) {
     if (!str) return '';
-    return str
+    return String(str)
       .replace(/&/g, '&amp;')
       .replace(/</g, '&lt;')
       .replace(/>/g, '&gt;')
